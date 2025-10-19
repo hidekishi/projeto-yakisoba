@@ -1,0 +1,89 @@
+{% extends 'vendas/base.html' %}
+
+{% block title %}Detalhes da Venda #{{ venda.numero_ficha }} - Yakisoba{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="bi bi-eye"></i> Detalhes da Venda - Ficha #{{ venda.numero_ficha }}</h2>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'index' %}">Início</a></li>
+                <li class="breadcrumb-item active">Detalhes</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Informações Completas</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Número da Ficha:</dt>
+                    <dd class="col-sm-8"><strong>#{{ venda.numero_ficha }}</strong></dd>
+
+                    <dt class="col-sm-4">Nome do Comprador:</dt>
+                    <dd class="col-sm-8">{{ venda.nome_comprador }}</dd>
+
+                    <dt class="col-sm-4">Nome do Vendedor:</dt>
+                    <dd class="col-sm-8">{{ venda.nome_vendedor }}</dd>
+
+                    <dt class="col-sm-4">Status:</dt>
+                    <dd class="col-sm-8">
+                        {% if venda.is_retirado %}
+                            <span class="badge badge-retirado">
+                                <i class="bi bi-check-circle"></i> Retirado
+                            </span>
+                        {% else %}
+                            <span class="badge badge-pendente">
+                                <i class="bi bi-clock"></i> Pendente
+                            </span>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Observação:</dt>
+                    <dd class="col-sm-8">
+                        {% if venda.observacao %}
+                            {{ venda.observacao }}
+                        {% else %}
+                            <em class="text-muted">Nenhuma observação</em>
+                        {% endif %}
+                    </dd>
+
+                    <dt class="col-sm-4">Data de Cadastro:</dt>
+                    <dd class="col-sm-8">{{ venda.data_cadastro|date:"d/m/Y H:i" }}</dd>
+
+                    <dt class="col-sm-4">Última Atualização:</dt>
+                    <dd class="col-sm-8">{{ venda.data_atualizacao|date:"d/m/Y H:i" }}</dd>
+                </dl>
+
+                <hr>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <a href="{% url 'index' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Voltar
+                    </a>
+                    <div>
+                        {% if venda.is_retirado %}
+                            <a href="{% url 'desmarcar_retirado' venda.pk %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Desmarcar Retirado
+                            </a>
+                        {% else %}
+                            <a href="{% url 'marcar_retirado' venda.pk %}" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Marcar como Retirado
+                            </a>
+                        {% endif %}
+                        <a href="{% url 'editar_venda' venda.pk %}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Editar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'vendas/base.html' %}
+
+{% block title %}Consultar Vendas - Yakisoba{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="bi bi-search"></i> Consultar Vendas de Yakisoba</h2>
+        <p class="text-muted">Use os filtros abaixo para buscar vendas específicas</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Filtros de Consulta</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" action="{% url 'index' %}">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label for="{{ form.numero_ficha.id_for_label }}" class="form-label">{{ form.numero_ficha.label }}</label>
+                    {{ form.numero_ficha }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ form.nome_comprador.id_for_label }}" class="form-label">{{ form.nome_comprador.label }}</label>
+                    {{ form.nome_comprador }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ form.nome_vendedor.id_for_label }}" class="form-label">{{ form.nome_vendedor.label }}</label>
+                    {{ form.nome_vendedor }}
+                </div>
+                <div class="col-md-3">
+                    <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }}</label>
+                    {{ form.status }}
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                    <a href="{% url 'index' %}" class="btn btn-secondary">
+                        <i class="bi bi-x-circle"></i> Limpar
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list-check"></i> Resultados ({{ total_vendas }} vendas)</h5>
+        <div>
+            <a href="{% url 'exportar_excel' %}" class="btn btn-light btn-sm me-2">
+                <i class="bi bi-download"></i> Exportar Excel
+            </a>
+            <a href="{% url 'importar_excel' %}" class="btn btn-light btn-sm">
+                <i class="bi bi-file-earmark-excel"></i> Importar Excel
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if vendas %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Ficha</th>
+                            <th>Comprador</th>
+                            <th>Vendedor</th>
+                            <th>Status</th>
+                            <th>Observação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for venda in vendas %}
+                        <tr>
+                            <td><strong>#{{ venda.numero_ficha }}</strong></td>
+                            <td>{{ venda.nome_comprador }}</td>
+                            <td>{{ venda.nome_vendedor }}</td>
+                            <td>
+                                {% if venda.is_retirado %}
+                                    <span class="badge badge-retirado">
+                                        <i class="bi bi-check-circle"></i> Retirado
+                                    </span>
+                                {% else %}
+                                    <span class="badge badge-pendente">
+                                        <i class="bi bi-clock"></i> Pendente
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if venda.observacao %}
+                                    {{ venda.observacao|truncatewords:5 }}
+                                {% else %}
+                                    <em class="text-muted">-</em>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'detalhes_venda' venda.pk %}" class="btn btn-info" title="Ver detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'editar_venda' venda.pk %}" class="btn btn-warning" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    {% if venda.is_retirado %}
+                                        <a href="{% url 'desmarcar_retirado' venda.pk %}" class="btn btn-secondary" title="Desmarcar retirado">
+                                            <i class="bi bi-x-circle"></i>
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'marcar_retirado' venda.pk %}" class="btn btn-success" title="Marcar como retirado">
+                                            <i class="bi bi-check-circle"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> Nenhuma venda encontrada. Use os filtros acima para buscar ou 
+                <a href="{% url 'importar_excel' %}">importe um arquivo Excel</a>.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

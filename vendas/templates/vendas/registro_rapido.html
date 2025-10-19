@@ -1,0 +1,150 @@
+{% extends 'vendas/base.html' %}
+
+{% block title %}Registro Rápido - Yakisoba{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="bi bi-lightning-charge"></i> Registro Rápido de Retirada</h2>
+        <p class="text-muted">Digite o número da ficha para marcar como retirado de forma rápida</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <!-- Estatísticas -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-success">
+                    <div class="card-body text-center">
+                        <h3 class="card-title">{{ total_retirados }}</h3>
+                        <p class="card-text mb-0"><i class="bi bi-check-circle"></i> Retirados</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-warning">
+                    <div class="card-body text-center">
+                        <h3 class="card-title text-dark">{{ total_pendentes }}</h3>
+                        <p class="card-text mb-0 text-dark"><i class="bi bi-clock"></i> Pendentes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulário de registro -->
+        <div class="card shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-keyboard"></i> Digite o Número da Ficha</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="registroForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="numero_ficha" class="form-label h5">Número da Ficha:</label>
+                        <input 
+                            type="number" 
+                            class="form-control form-control-lg text-center" 
+                            id="numero_ficha" 
+                            name="numero_ficha" 
+                            required 
+                            autofocus
+                            placeholder="Digite o número"
+                            style="font-size: 2rem; font-weight: bold;"
+                        >
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="acao" value="marcar" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Marcar como RETIRADO
+                        </button>
+                        <button type="submit" name="acao" value="desmarcar" class="btn btn-secondary btn-lg">
+                            <i class="bi bi-x-circle"></i> Desmarcar Retirado
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Informação da venda encontrada -->
+        {% if venda_encontrada %}
+        <div class="card mt-4 border-success">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Última Ficha Processada</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Ficha:</dt>
+                    <dd class="col-sm-8"><strong>#{{ venda_encontrada.numero_ficha }}</strong></dd>
+
+                    <dt class="col-sm-4">Comprador:</dt>
+                    <dd class="col-sm-8">{{ venda_encontrada.nome_comprador }}</dd>
+
+                    <dt class="col-sm-4">Vendedor:</dt>
+                    <dd class="col-sm-8">{{ venda_encontrada.nome_vendedor }}</dd>
+
+                    <dt class="col-sm-4">Status:</dt>
+                    <dd class="col-sm-8">
+                        {% if venda_encontrada.is_retirado %}
+                            <span class="badge badge-retirado fs-6">
+                                <i class="bi bi-check-circle"></i> RETIRADO
+                            </span>
+                        {% else %}
+                            <span class="badge badge-pendente fs-6">
+                                <i class="bi bi-clock"></i> PENDENTE
+                            </span>
+                        {% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Dicas -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Como Usar</h6>
+            </div>
+            <div class="card-body">
+                <ol class="mb-0">
+                    <li>Digite o número da ficha no campo acima</li>
+                    <li>Clique em "Marcar como RETIRADO" para registrar a retirada</li>
+                    <li>O campo será limpo automaticamente para o próximo registro</li>
+                    <li>Use "Desmarcar" apenas se houver erro</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'index' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Voltar para Consulta
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Limpar o campo após submissão bem-sucedida
+    document.getElementById('registroForm').addEventListener('submit', function() {
+        setTimeout(function() {
+            document.getElementById('numero_ficha').value = '';
+            document.getElementById('numero_ficha').focus();
+        }, 100);
+    });
+
+    // Focar automaticamente no campo quando a página carregar
+    window.addEventListener('load', function() {
+        document.getElementById('numero_ficha').focus();
+    });
+
+    // Permitir usar Enter para submeter
+    document.getElementById('numero_ficha').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.querySelector('button[value="marcar"]').click();
+        }
+    });
+</script>
+{% endblock %}
